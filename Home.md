@@ -95,30 +95,30 @@ File transfers use dedicated routes: `FILE_REQUEST` (`/author?name=`) for downlo
 For details, see [[Architecture & Communication Protocol]].
 
 ```mermaid
-sequenceDiagram  
-    participant Client as "Client (win_client.py)"  
-    participant Server as "C2Handler (do_GET)"  
-  
-    Note over Client: Build identity: username@hostname@epoch  
-    Client->>Server: "GET /book?isbn={encrypted_identity}"  
-    alt "New client (not in pwnedDict)"  
-        Server-->>Client: "HTTP 404 (registration ACK)"  
-        Note over Server: "pwnedId++; pwnedDict[pwnedId] = identity"  
-        Note over Server: "Log to pwned.log"  
-    else "Known client, is activeClient"  
-        Note over Server: "Operator types command at prompt"  
-        Server-->>Client: "HTTP 200 + cipher.encrypt(command)"  
-    else "Known client, not activeClient"  
-        Server-->>Client: "HTTP 404 (sleep & retry)"  
-    end  
-  
-    Note over Client: "Decrypt command, execute"  
-  
-    Client->>Server: "POST /inventory {index=cipher.encrypt(output)}"  
-    Note over Server: "C2Handler.do_POST → handle_post_data() → print result"  
-    Server-->>Client: "HTTP 200"  
-  
-    Note over Client,Server: "File transfer uses GET /author?name= and PUT /reviews/"  
+sequenceDiagram
+    participant Client as "Client (win_client.py)"
+    participant Server as "C2Handler (do_GET)"
+
+    Note over Client: Build identity - username@hostname@epoch
+    Client->>Server: GET /book?isbn={encrypted_identity}
+    alt New client (not in pwnedDict)
+        Server-->>Client: HTTP 404 (registration ACK)
+        Note over Server: pwnedId incremented, pwnedDict stores identity
+        Note over Server: Log to pwned.log
+    else Known client, is activeClient
+        Note over Server: Operator types command at prompt
+        Server-->>Client: HTTP 200 + cipher.encrypt(command)
+    else Known client, not activeClient
+        Server-->>Client: HTTP 404 (sleep and retry)
+    end
+
+    Note over Client: Decrypt command, execute
+
+    Client->>Server: POST /inventory {index=cipher.encrypt(output)}
+    Note over Server: C2Handler.do_POST calls handle_post_data then prints result
+    Server-->>Client: HTTP 200
+
+    Note over Client,Server: File transfer uses GET /author?name= and PUT /reviews/
 ```
 
 ---
